@@ -644,6 +644,11 @@ DOLLARS=$(cd "$CLAUDE" && grep -nE '(^|[^\\])\$[0-9]' commands/*.md skills/*/SKI
 # ------------------------------------------------------------- 4. Mémoires ---
 # Deux façons pour une mémoire de devenir fausse sans que personne le voie :
 # une échéance écrite au passé, ou un fichier que plus rien n'a touché.
+# Une mémoire relue et trouvée vraie porte « relue: AAAA-MM-JJ » dans son
+# en-tête (sous metadata:) : elle se tait 60 jours à partir de cette date,
+# sans qu'on la retouche pour rajeunir sa date de fichier. Avant le
+# 2026-12-18, seule cette date comptait : 63 mémoires vérifiées vraies
+# revenaient chaque mois.
 # En Python : bash ne sait pas compter les alertes produites dans un pipe.
 echo
 echo "[4/8] Mémoires : échéances et fraîcheur"
@@ -662,6 +667,24 @@ if not dossiers:
 
 INTENT = re.compile(r"pr[ée]vu|[àa] tester|reste [àa]|[àa] faire|[ée]ch[ée]ance", re.I)
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+RELUE = re.compile(r"^\s*relue:\s*[\"']?(\d{4}-\d{2}-\d{2})")
+
+def relue(lignes):
+    """Date « relue: » de l'en-tête, None si absente, illisible ou future."""
+    if not lignes or lignes[0].strip() != "---":
+        return None
+    for ligne in lignes[1:]:
+        if ligne.strip() == "---":
+            return None
+        m = RELUE.match(ligne)
+        if m:
+            try:
+                d = datetime.date.fromisoformat(m.group(1))
+            except ValueError:
+                return None
+            return d if d <= auj else None
+    return None
+
 auj = datetime.date.today()
 limite = auj - datetime.timedelta(days=60)
 n = total = 0
@@ -696,8 +719,10 @@ for mem in dossiers:
                     print(f"  {R}✗{N} {projet}/memory/{nom}:{i} → échéance {d} dépassée")
                     n += 1
         mod = datetime.date.fromtimestamp(os.path.getmtime(chemin))
-        if mod < limite:
-            print(f"  {J}⚠{N} {projet}/memory/{nom} : non modifiée depuis le {mod} — encore vraie ?")
+        lu = relue(lignes)
+        if max(mod, lu or mod) < limite:
+            quoi = f"relue le {lu}" if lu and lu >= mod else f"non modifiée depuis le {mod}"
+            print(f"  {J}⚠{N} {projet}/memory/{nom} : {quoi} — encore vraie ? (vraie : « relue: {auj} » dans son en-tête)")
             n += 1
 
 if n == 0:

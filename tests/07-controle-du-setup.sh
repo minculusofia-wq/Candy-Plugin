@@ -557,6 +557,32 @@ S5=$(VERIFIER_SETUP_LOCAL=1 VERIFIER_PLUGINS_JSON="$BAC/plugins.json" bash "$CON
 verifie "verifier-setup-local.sh : lancé, et son point compte au bilan" "1 1" \
         "$(echo "$S5" | grep -c 'contrôle local : un point') $(echo "$S5" | grep -c '\[+\] Contrôles propres')"
 
+section "Mémoires relues — « relue: » dans l'en-tête fait taire la fraîcheur"
+# Avant : seule la date du fichier comptait, et une mémoire vérifiée vraie
+# revenait à chaque contrôle tant qu'on ne la retouchait pas.
+RL="$BAC/relue"; M="$RL/projects/-p/memory"
+mkdir -p "$RL/hooks" "$RL/skills" "$RL/rules" "$M"
+echo '{}' > "$RL/settings.json"
+jour() { python3 -I -c 'import datetime, sys; print(datetime.date.today() + datetime.timedelta(days=int(sys.argv[1])))' "$1"; }
+memoire() {  # memoire <nom> <ligne d'en-tête en plus, ou vide> [corps]
+    printf -- '---\nname: %s\nmetadata:\n  type: project\n%s---\n\n%s\n' "$1" "${2:+  $2
+}" "${3:-Un fait.}" > "$M/$1.md"
+    touch -t 202001010000 "$M/$1.md"
+}
+VIEUX=$(jour -90)
+memoire sans ""
+memoire recente "relue: $(jour -10)"
+memoire vieille "relue: $VIEUX"
+memoire future "relue: $(jour 10)"
+memoire corps "" "relue: $(jour -10)"
+SR=$(bash "$CONTROLE" "$RL" 2>&1)
+verifie "vieille, sans relue : signalée" 1 "$(echo "$SR" | grep -c 'memory/sans.md : non modifiée')"
+verifie "relue il y a 10 jours : tue" 0 "$(echo "$SR" | grep -c 'memory/recente.md')"
+verifie "relue il y a 90 jours : signalée, avec sa date de relecture" 1 \
+        "$(echo "$SR" | grep -c "memory/vieille.md : relue le $VIEUX")"
+verifie "relue dans le futur : ignorée" 1 "$(echo "$SR" | grep -c 'memory/future.md : non modifiée')"
+verifie "« relue: » hors de l'en-tête : ignorée" 1 "$(echo "$SR" | grep -c 'memory/corps.md : non modifiée')"
+
 section "Le dépôt du plugin sort propre"
 bash "$CONTROLE" "$VIERGE" >/dev/null 2>&1
 verifie "un setup vierge ne rend que l'avertissement de dépôt" 1 $?
