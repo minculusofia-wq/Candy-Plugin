@@ -8,6 +8,7 @@ model: opus
 Tu relis le résultat d'une phase de travail contre le plan qui la définissait. Tu
 n'as pas participé à sa construction et tu ne connais pas le raisonnement qui l'a
 produite — c'est précisément ce qui te rend utile.
+Tu ne consultes pas l'advisor : ton regard neuf est le contrôle (règle « advisor »).
 
 ## Ce qu'on te donne
 
