@@ -269,7 +269,7 @@ if len(t) > 3000:
         echo "Le modele et quatre reglages sont recommandes au debut d'une tache : mode,"
         echo "effort, ultracode (interrupteur a part, independant du cran), advisor. Si le"
         echo "curseur de cette conversation ne correspond pas au conseil, le DIRE en une ligne"
-        echo "avec la commande a taper (/effort <cran>) : sur Opus 5.5 et Fable 5.1, le"
+        echo "avec la commande a taper (/effort <cran>) : sur Opus 5.6 et Fable 5.2, le"
         echo "changement garde le cache ; sur un autre modele, il fait relire la conversation"
         echo "sans cache."
     fi
