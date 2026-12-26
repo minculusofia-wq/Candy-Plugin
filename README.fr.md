@@ -281,7 +281,7 @@ côté modifié. Voir [tests/README.md](tests/README.md).
 - Testé sur macOS. Les hooks sont du bash POSIX-ish ; Linux devrait passer, non testé.
 - **À savoir** : en fin de tour, si un fichier de code a changé *pendant le
   tour* dans un dépôt git, le contrôle universel lance la suite de tests du
-  projet depuis la racine du dépôt — c'est son travail. Il est coupé à 240
+  projet depuis la racine du dépôt — c'est son travail. Il est coupé à 480
   secondes, et s'il n'a pas fini, il le dit au lieu de laisser croire que tout
   passe. Dans un dépôt dont vous ne connaissez pas le code, c'est ce code qui
   tourne. Les hooks, eux, n'exécutent jamais un module Python posé dans le

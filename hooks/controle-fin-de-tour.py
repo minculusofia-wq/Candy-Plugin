@@ -321,7 +321,7 @@ def extrait_sur(sortie):
 
 
 def main():
-    arg = sys.argv[1] if len(sys.argv) > 1 else "240"
+    arg = sys.argv[1] if len(sys.argv) > 1 else "480"
     try:
         d = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace") or "{}")
     except ValueError:
@@ -371,7 +371,7 @@ def main():
     # L'audit réseau (pip-audit, npm audit) n'a rien à faire à chaque fin de tour.
     # Le budget couvre tout le hook : le relevé git du début (DELAI_GIT au plus),
     # celui de la fin et le nettoyage y sont comptés — sinon le hook dépassait
-    # son propre délai de 300 s (hooks.json) et son verdict était perdu
+    # son propre délai de 540 s (hooks.json) et son verdict était perdu
     # (relecture xhigh).
     reserve = min(DELAI_GIT + 10, budget / 4)      # un petit budget (essais) garde une petite réserve
     attente = max(budget / 4, budget - (time.monotonic() - depart_du_hook) - reserve)

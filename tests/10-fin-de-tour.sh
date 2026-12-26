@@ -91,11 +91,14 @@ debut=$(date +%s); code=$(BUDGET=20 fin "$FOND"); duree=$(( $(date +%s) - debut 
 verifie "un processus laissé en arrière-plan : vert" 0 "$code"
 verifie "  en moins de 15 s" 1 "$([ "$duree" -lt 15 ] && echo 1 || echo 0)"
 verifie "  et il est tué" 0 "$(pgrep -f "sleep 998\.$M( |\$)" >/dev/null && echo 1 || echo 0)"
-verifie "hooks.json donne au hook plus de temps que son budget (300 s > 240 s)" \
+verifie "hooks.json donne au hook plus de temps que son budget (540 s > 480 s)" \
         1 "$(python3 -I -c 'import json, sys
 d = json.load(open(sys.argv[1]))["hooks"]["Stop"]
 t = [h.get("timeout", 600) for g in d for h in g["hooks"] if "controle-si-code-modifie" in h["command"]]
-print(int(bool(t) and all(x > 240 for x in t)))' "$RACINE/hooks/hooks.json")"
+print(int(bool(t) and all(x > 480 for x in t)))' "$RACINE/hooks/hooks.json")"
+verifie "  et 480 s est bien le budget par défaut des deux fichiers du hook" \
+        2 "$(grep -lE 'CONTROLE_BUDGET:-480\}|else "480"$' "$RACINE/hooks/controle-si-code-modifie.sh" \
+             "$RACINE/hooks/controle-fin-de-tour.py" | wc -l | tr -d ' ')"
 
 section "Fin de tour — ce qui a bougé PENDANT le tour"
 ROUGE2=$(depot rouge2 "echo ligne-de-sortie; exit 1")

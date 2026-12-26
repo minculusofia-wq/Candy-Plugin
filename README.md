@@ -272,7 +272,7 @@ was edited. See [tests/README.md](tests/README.md).
 - Tested on macOS. The hooks are plain bash; Linux should work, untested.
 - **Worth knowing**: at the end of a turn, if a code file changed *during the
   turn* in a git repo, the universal check runs the project's test suite from
-  the repo root — that's its job. It is cut off after 240 seconds, and if it
+  the repo root — that's its job. It is cut off after 480 seconds, and if it
   hasn't finished it says so instead of letting you believe everything passed.
   In a repo whose code you don't know, that code is what runs. The hooks
   themselves never execute a Python module dropped in the project

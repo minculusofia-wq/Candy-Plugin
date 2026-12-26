@@ -104,7 +104,7 @@
           {
             "type": "command",
             "command": "bash -c 'cat | bash \"${CLAUDE_PLUGIN_ROOT}/hooks/controle-si-code-modifie.sh\"'",
-            "timeout": 300
+            "timeout": 540
           },
           {
             "type": "command",
